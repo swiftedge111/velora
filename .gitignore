@@ -16,6 +16,7 @@ server/emails/out/
 # ─── Internal (not for the published repo) ───
 REVENUE-MAP-AND-FEE-POLICY.md
 .claude/
+.vercel/
 
 # ─── Logs ───
 *.log
