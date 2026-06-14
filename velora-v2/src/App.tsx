@@ -107,7 +107,7 @@ export default function App() {
       <Services />
       <HowItWorks />
       <WhyChooseUs />
-      <Footer onAdminClick={() => goTo("admin")} />
+      <Footer />
     </div>
   );
 }

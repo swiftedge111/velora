@@ -268,7 +268,7 @@ const TrackingPage = ({ initialTracking, onHome }: Props) => {
         )}
       </section>
 
-      <Footer onAdminClick={() => (window.location.hash = "admin")} />
+      <Footer />
     </div>
   );
 };

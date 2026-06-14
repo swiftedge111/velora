@@ -6,7 +6,7 @@ const footerLinks = {
   Support: ["Help Center", "Track a Parcel", "Shipping Guide", "FAQs", "Contact Us"],
 };
 
-const Footer = ({ onAdminClick }: { onAdminClick?: () => void }) => {
+const Footer = () => {
   return (
     <footer className="bg-secondary-900 text-white">
       <div className="container-custom py-12 lg:py-16">
@@ -67,14 +67,6 @@ const Footer = ({ onAdminClick }: { onAdminClick?: () => void }) => {
             <a href="#" className="text-sm text-secondary-500 hover:text-white transition-colors">
               Terms of Service
             </a>
-            {onAdminClick && (
-              <button
-                onClick={onAdminClick}
-                className="text-sm text-secondary-600 hover:text-white transition-colors opacity-50 hover:opacity-100"
-              >
-                Admin
-              </button>
-            )}
           </div>
         </div>
       </div>
