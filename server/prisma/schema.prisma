@@ -1,0 +1,85 @@
+// Velora — consignment & logistics backend
+// Prisma 7 (prisma-client generator + driver adapter)
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  runtime      = "nodejs"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Admin users who manage consignments. Auth is email + password (bcrypt), JWT sessions.
+model Admin {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("admins")
+}
+
+/// A consignment / package registered by an admin and tracked by the public.
+model Package {
+  id             String   @id @default(cuid())
+  trackingNumber String   @unique @map("tracking_number")
+
+  // ─── Sender ───
+  senderName    String  @map("sender_name")
+  senderEmail   String  @map("sender_email")
+  senderPhone   String? @map("sender_phone")
+  senderAddress String  @map("sender_address")
+  senderCity    String  @map("sender_city")
+  senderCountry String  @map("sender_country")
+
+  // ─── Recipient ───
+  recipientName    String  @map("recipient_name")
+  recipientEmail   String  @map("recipient_email")
+  recipientPhone   String? @map("recipient_phone")
+  recipientAddress String  @map("recipient_address")
+  recipientCity    String  @map("recipient_city")
+  recipientCountry String  @map("recipient_country")
+
+  // ─── Shipment contents ───
+  category       String // a catalog value, or "Other"
+  customCategory String? @map("custom_category") // free-typed product name when category = "Other"
+  description    String
+  weight         String?
+  dimensions     String?
+  declaredValue  Float   @default(0) @map("declared_value")
+
+  estimatedDelivery DateTime? @map("estimated_delivery")
+
+  // ─── Notes / messages ───
+  senderNote   String? @map("sender_note") // PUBLIC — sender's message to the recipient
+  adminComment String? @map("admin_comment") // PUBLIC — admin's note to recipient (what to do next)
+  internalNote String? @map("internal_note") // PRIVATE — admin-only
+
+  events    StatusEvent[]
+  createdAt DateTime      @default(now()) @map("created_at")
+  updatedAt DateTime      @updatedAt @map("updated_at")
+
+  @@index([senderName])
+  @@index([recipientName])
+  @@map("packages")
+}
+
+/// A single stage in a package's journey. The newest event (by occurredAt) is the current status.
+model StatusEvent {
+  id        String   @id @default(cuid())
+  packageId String   @map("package_id")
+  package   Package  @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  status    String // a key from the status catalog (or a custom status)
+  note      String? // PUBLIC — note shown to the recipient for this stage
+  location  String?
+  occurredAt DateTime @default(now()) @map("occurred_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([packageId, occurredAt])
+  @@map("status_events")
+}
